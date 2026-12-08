@@ -229,6 +229,11 @@ export default function App() {
   const [veilHidden, setVeilHidden] = useState(false);
   const [veilRemoved, setVeilRemoved] = useState(false);
 
+  // Dock highlight + travel state
+  const [travelling, setTravelling] = useState(false);
+  const dockLinksRef = useRef<HTMLDivElement>(null);
+  const dockPillRef = useRef<HTMLSpanElement>(null);
+
   // Refs
   const progressRef = useRef(0);
   const lockAtRef = useRef<number | null>(null);
@@ -357,6 +362,29 @@ export default function App() {
     });
     return () => io.disconnect();
   }, []);
+
+  // Glide the dock highlight to the active pill instead of snapping it
+  useEffect(() => {
+    const links = dockLinksRef.current;
+    const pill = dockPillRef.current;
+    if (!links || !pill) return;
+
+    const place = () => {
+      const activeBtn = links.querySelector<HTMLButtonElement>(".dock__btn.is-active");
+      if (!activeBtn) {
+        pill.style.opacity = "0";
+        return;
+      }
+      pill.style.opacity = "1";
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    };
+
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(links);
+    return () => ro.disconnect();
+  }, [active]);
 
   // Hero ScrollTrigger + all page GSAP scrubbed animations
   useEffect(() => {
@@ -732,9 +760,23 @@ export default function App() {
         () => {
           const el = document.getElementById(id);
           if (!el) return;
-          if (lenisRef.current) {
-            lenisRef.current.start();
-            lenisRef.current.scrollTo(el, { duration: fromMenu ? 1.35 : 1.6 });
+          const lenis = lenisRef.current;
+          if (lenis) {
+            lenis.start();
+            // Distance-aware glide: short hops stay gentle, long journeys
+            // finish quickly instead of scrubbing 1.6s through every pinned
+            // section (that long drag is what felt laggy).
+            const target = el.getBoundingClientRect().top + window.scrollY;
+            const viewports = Math.abs(target - window.scrollY) / Math.max(1, window.innerHeight);
+            const duration = reduced ? 0 : Math.min(1.15, 0.4 + viewports * 0.075);
+            setTravelling(true);
+            lenis.scrollTo(el, {
+              duration,
+              lock: false,
+              easing: (t: number) => 1 - (1 - t) ** 3,
+              onComplete: () => setTravelling(false),
+            });
+            window.setTimeout(() => setTravelling(false), duration * 1000 + 400);
           } else {
             el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
           }
@@ -1442,14 +1484,19 @@ export default function App() {
       )}
 
       {/* Fixed Bottom Dock */}
-      <nav className="dock" aria-label="Section navigation">
-        <div className="dock__links">
+      <nav
+        className={`dock ${travelling ? "is-travelling" : ""}`}
+        aria-label="Section navigation"
+      >
+        <div className="dock__links" ref={dockLinksRef}>
+          <span className="dock__pill" ref={dockPillRef} aria-hidden="true" />
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
               type="button"
               className={`dock__btn ${active === item.id ? "is-active" : ""}`}
               onClick={() => go(item.id)}
+              aria-current={active === item.id ? "true" : undefined}
             >
               {item.label}
             </button>
