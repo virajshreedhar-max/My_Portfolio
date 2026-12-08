@@ -1758,7 +1758,7 @@ button {
   }
 
   .proj-card--featured .proj-card__visual {
-    height: clamp(226px, 30svh, 290px);
+    height: clamp(268px, 32svh, 300px);
   }
 
   .chat-mock {
