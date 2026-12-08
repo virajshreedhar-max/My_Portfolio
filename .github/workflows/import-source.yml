@@ -36,8 +36,10 @@ jobs:
       - name: Sync files into the repository
         run: |
           set -euo pipefail
+          # .github is excluded: GITHUB_TOKEN cannot write workflow files.
           rsync -a \
             --exclude '.git' \
+            --exclude '.github' \
             --exclude 'node_modules' \
             --exclude 'dist' \
             --exclude 'my-files' \
