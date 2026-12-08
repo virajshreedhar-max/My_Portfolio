@@ -386,6 +386,40 @@ export default function App() {
     return () => ro.disconnect();
   }, [active]);
 
+  // Pointer-driven 3D tilt + glare on project cards (desktop only)
+  useEffect(() => {
+    if (reduced || compact) return;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".proj-card"));
+    const cleanups: Array<() => void> = [];
+
+    cards.forEach((card) => {
+      const onMove = (e: PointerEvent) => {
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty("--hx", `${(px * 9).toFixed(2)}deg`);
+        card.style.setProperty("--hy", `${(-py * 9).toFixed(2)}deg`);
+        card.style.setProperty("--mx", `${((px + 0.5) * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${((py + 0.5) * 100).toFixed(1)}%`);
+        card.classList.add("is-tilting");
+      };
+      const onLeave = () => {
+        card.style.setProperty("--hx", "0deg");
+        card.style.setProperty("--hy", "0deg");
+        card.classList.remove("is-tilting");
+      };
+
+      card.addEventListener("pointermove", onMove);
+      card.addEventListener("pointerleave", onLeave);
+      cleanups.push(() => {
+        card.removeEventListener("pointermove", onMove);
+        card.removeEventListener("pointerleave", onLeave);
+      });
+    });
+
+    return () => cleanups.forEach((off) => off());
+  }, [compact, reduced]);
+
   // Hero ScrollTrigger + all page GSAP scrubbed animations
   useEffect(() => {
     const heroEl = heroRef.current;
@@ -591,24 +625,30 @@ export default function App() {
             },
           });
 
-          projTrack
-            .querySelectorAll<HTMLElement>(".proj-card__visual-inner")
-            .forEach((vis) => {
-              gsap.fromTo(
-                vis,
-                { scale: 1.15 },
-                {
-                  scale: 1,
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: projSec,
-                    start: "top top",
-                    end: () => `+=${getDist()}`,
-                    scrub: 0.8,
-                  },
-                }
-              );
+          // 3D depth: cards rotate and sink as they travel away from centre
+          const projCards = gsap.utils.toArray<HTMLElement>(".proj-card");
+          const applyDepth = () => {
+            const vc = window.innerWidth / 2;
+            const span = Math.max(320, window.innerWidth * 0.62);
+            projCards.forEach((card) => {
+              const rect = card.getBoundingClientRect();
+              const centre = rect.left + rect.width / 2;
+              const d = Math.max(-1, Math.min(1, (centre - vc) / span));
+              card.style.setProperty("--ry", `${(-d * 11).toFixed(2)}deg`);
+              card.style.setProperty("--sc", `${(1 - Math.abs(d) * 0.07).toFixed(3)}`);
+              card.style.setProperty("--tz", `${(-Math.abs(d) * 70).toFixed(1)}px`);
+              card.style.setProperty("--dim", `${(Math.abs(d) * 0.45).toFixed(3)}`);
             });
+          };
+          applyDepth();
+          ScrollTrigger.create({
+            trigger: projSec,
+            start: "top top",
+            end: () => `+=${getDist()}`,
+            scrub: 0.8,
+            onUpdate: applyDepth,
+            onRefresh: applyDepth,
+          });
 
           void horizTween;
         } else {
@@ -1220,8 +1260,10 @@ export default function App() {
             {projects.map((pr, idx) => (
               <article
                 key={pr.title}
+                data-proj={idx}
                 className={`proj-card ${idx === 0 ? "proj-card--featured" : ""}`}
               >
+                <span className="proj-card__glare" aria-hidden="true" />
                 <div className="proj-card__visual">
                   <div className="proj-card__visual-inner">
                     {pr.image ? (
@@ -1244,23 +1286,35 @@ export default function App() {
                     ))}
                   </div>
                   <div className="proj-card__actions">
-                    {pr.live && (
+                    {pr.live ? (
                       <a
                         href={pr.live}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn btn--sm"
+                        className="proj-link proj-link--live"
                       >
-                        Live demo ↗
+                        <span className="proj-link__dot" aria-hidden="true" />
+                        <span className="proj-link__label">Live demo</span>
+                        <span className="proj-link__arrow" aria-hidden="true">
+                          ↗
+                        </span>
                       </a>
+                    ) : (
+                      <span className="proj-link proj-link--soon">
+                        <span className="proj-link__dot" aria-hidden="true" />
+                        <span className="proj-link__label">Live soon</span>
+                      </span>
                     )}
                     <a
                       href={pr.repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn btn--ghost btn--sm"
+                      className="proj-link proj-link--repo"
                     >
-                      Source on GitHub ↗
+                      <span className="proj-link__label">GitHub</span>
+                      <span className="proj-link__arrow" aria-hidden="true">
+                        ↗
+                      </span>
                     </a>
                   </div>
                 </div>
@@ -1269,8 +1323,19 @@ export default function App() {
 
             {/* Final "More on GitHub" card */}
             <article className="proj-card proj-card--more">
+              <span className="proj-card__glare" aria-hidden="true" />
               <span className="eyebrow">Open source</span>
               <h3>{copy.projects.moreTitle}</h3>
+              <div className="gh-hub__grid" aria-hidden="true">
+                {Array.from({ length: 28 }).map((_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      animationDelay: `${(i % 14) * 0.11 + Math.floor(i / 14) * 0.06}s`,
+                    }}
+                  />
+                ))}
+              </div>
               <ul className="more-repos">
                 {moreRepos.map((repo) => (
                   <li key={repo.name}>

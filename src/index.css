@@ -1284,7 +1284,7 @@ button {
 /* 8.3 Side Projects */
 .projects-section {
   min-height: 100svh;
-  padding: 110px 0 60px;
+  padding: 88px 0 104px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1294,7 +1294,7 @@ button {
 .projects-section__head {
   max-width: 1240px;
   width: 100%;
-  margin: 0 auto 36px;
+  margin: 0 auto 26px;
   padding: 0 var(--gutter);
   display: grid;
   gap: 12px;
@@ -1309,39 +1309,111 @@ button {
 }
 
 .proj-card {
+  --ry: 0deg;
+  --hx: 0deg;
+  --hy: 0deg;
+  --sc: 1;
+  --tz: 0px;
+  --dim: 0;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
   width: 520px;
   flex: 0 0 auto;
+  height: clamp(400px, calc(100svh - 340px), 560px);
   border-radius: 22px;
   border: 1px solid var(--line);
   background: var(--surface);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transform: perspective(1200px) rotateY(calc(var(--ry) + var(--hx)))
+    rotateX(var(--hy)) scale(var(--sc)) translateZ(var(--tz));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+  will-change: transform;
+}
+
+.proj-card:hover {
+  border-color: rgba(242, 166, 90, 0.45);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+}
+
+/* Cards away from the centre sink into the depth of the rail */
+.proj-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 6, 13, 0.5),
+    rgba(4, 6, 13, 0.22)
+  );
+  opacity: var(--dim);
+  transition: opacity 0.15s linear;
+  pointer-events: none;
+}
+
+.proj-card__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    340px circle at var(--mx) var(--my),
+    rgba(255, 226, 178, 0.18),
+    transparent 66%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.proj-card.is-tilting .proj-card__glare {
+  opacity: 1;
 }
 
 .proj-card--featured {
   width: min(820px, 64vw);
+  height: clamp(460px, calc(100svh - 300px), 600px);
+}
+
+/* The featured card carries the chat mock-up, which needs more head room */
+.proj-card--featured .proj-card__visual {
+  height: clamp(200px, 34svh, 300px);
 }
 
 .proj-card__visual {
-  aspect-ratio: 16 / 10;
   width: 100%;
+  height: clamp(150px, 24svh, 260px);
+  flex: 0 0 auto;
   overflow: hidden;
-  background: var(--bg-2);
+  background: radial-gradient(
+      circle at 70% 0%,
+      rgba(127, 224, 195, 0.08),
+      transparent 60%
+    ),
+    var(--bg-2);
   border-bottom: 1px solid var(--line);
 }
 
 .proj-card__visual-inner {
   width: 100%;
   height: 100%;
+  overflow: hidden;
   will-change: transform;
 }
 
 .proj-card__visual img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain;
+  object-position: center;
   display: block;
 }
 
@@ -1349,7 +1421,10 @@ button {
 .chat-mock {
   width: 100%;
   height: 100%;
-  padding: 18px;
+  padding: 13px 15px;
+  justify-content: center;
+  gap: 9px;
+  overflow: hidden;
   background: radial-gradient(
       circle at 80% 15%,
       rgba(127, 224, 195, 0.1),
@@ -1391,12 +1466,12 @@ button {
 
 .chat-mock__body {
   display: grid;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 7px;
+  margin-top: 0;
 }
 
 .chat-mock__msg {
-  padding: 10px 12px;
+  padding: 7px 9px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: rgba(17, 26, 48, 0.68);
@@ -1471,15 +1546,23 @@ button {
 }
 
 .proj-card__body {
-  padding: 28px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .proj-card__body h3 {
-  font-size: 30px;
+  font-size: clamp(21px, 1.7vw, 27px);
+  line-height: 1.15;
+}
+
+.proj-card__body p {
+  font-size: 14.5px;
+  line-height: 1.55;
 }
 
 .proj-card__body p {
@@ -1503,8 +1586,10 @@ button {
 
 /* Final "More on GitHub" card */
 .proj-card--more {
-  width: 420px;
-  padding: 32px;
+  width: 440px;
+  height: auto;
+  max-height: clamp(400px, calc(100svh - 300px), 600px);
+  padding: 26px;
   background: linear-gradient(160deg, var(--surface-2) 0%, #091022 100%);
   justify-content: space-between;
   gap: 18px;
@@ -1538,6 +1623,240 @@ button {
 .more-repos span {
   font-size: 13px;
   color: var(--muted);
+}
+
+/* Creative GitHub / Live pills on project cards */
+.proj-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.proj-link:hover {
+  transform: translateY(-2px);
+  border-color: rgba(242, 166, 90, 0.6);
+  background: rgba(242, 166, 90, 0.12);
+}
+
+.proj-link__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: projLivePulse 2.2s ease-out infinite;
+}
+
+.proj-link--live {
+  border-color: rgba(127, 224, 195, 0.45);
+  color: var(--mint);
+}
+
+.proj-link--live:hover {
+  border-color: rgba(127, 224, 195, 0.8);
+  background: rgba(127, 224, 195, 0.14);
+}
+
+.proj-link--soon {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.proj-link--soon:hover {
+  transform: none;
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.proj-link--soon .proj-link__dot {
+  background: var(--muted);
+  animation: none;
+}
+
+.proj-link__arrow {
+  transition: transform 0.25s ease;
+}
+
+.proj-link:hover .proj-link__arrow {
+  transform: translate(2px, -2px);
+}
+
+@keyframes projLivePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(127, 224, 195, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(127, 224, 195, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(127, 224, 195, 0);
+  }
+}
+
+/* GitHub hub: animated contribution wall on the last card */
+.gh-hub__grid {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 3px;
+  margin: 4px 0 6px;
+}
+
+.gh-hub__grid i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: rgba(127, 224, 195, 0.12);
+  animation: ghCellGlow 3.6s ease-in-out infinite;
+}
+
+@keyframes ghCellGlow {
+  0%,
+  100% {
+    background: rgba(127, 224, 195, 0.1);
+  }
+  45% {
+    background: rgba(242, 166, 90, 0.55);
+  }
+}
+
+.more-repos li {
+  border-radius: 12px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.more-repos li:hover {
+  transform: translateX(5px);
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom-color: rgba(242, 166, 90, 0.5);
+}
+
+@media (max-width: 820px) {
+  .proj-card {
+    transform: none;
+    height: auto;
+  }
+
+  .proj-card::after {
+    display: none;
+  }
+
+  .proj-card--featured .proj-card__visual {
+    height: clamp(226px, 30svh, 290px);
+  }
+
+  .chat-mock {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .chat-mock__body {
+    gap: 6px;
+  }
+
+  .chat-mock__msg {
+    padding: 6px 9px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-card {
+    transform: none;
+    transition: none;
+  }
+
+  .proj-link__dot,
+  .gh-hub__grid i {
+    animation: none;
+  }
+}
+
+/* Shorter viewports: tighten the rail so a whole card still fits */
+@media (max-height: 820px) and (min-width: 821px) {
+  .proj-card {
+    height: clamp(400px, calc(100svh - 280px), 560px);
+  }
+
+  .proj-card--more {
+    max-height: clamp(400px, calc(100svh - 280px), 560px);
+  }
+
+  .proj-card--featured .proj-card__visual {
+    height: 172px;
+  }
+
+  .proj-card--featured .chat-mock__msg:nth-child(3) {
+    display: none;
+  }
+
+  .proj-card--more .gh-hub__grid {
+    display: none;
+  }
+
+  .more-repos li {
+    padding: 5px 8px;
+  }
+
+  .proj-card__visual {
+    height: clamp(120px, 17svh, 175px);
+  }
+
+  .proj-card__body {
+    padding: 20px 22px;
+    gap: 10px;
+  }
+
+  .proj-card__body h3 {
+    font-size: 20px;
+  }
+
+  .proj-card__body p {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .proj-card .chip {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  .chat-mock {
+    padding: 9px 11px;
+    gap: 5px;
+  }
+
+  .chat-mock__bar {
+    padding-bottom: 6px;
+    font-size: 10.5px;
+  }
+
+  .chat-mock__body {
+    gap: 5px;
+  }
+
+  .chat-mock__msg {
+    padding: 5px 8px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
 }
 
 /* 8.4 Roadmap */
