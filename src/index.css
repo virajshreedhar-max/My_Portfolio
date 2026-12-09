@@ -1450,20 +1450,6 @@ button {
   color: var(--fg);
 }
 
-.chat-mock__online {
-  color: var(--mint);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.chat-mock__online i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--mint);
-}
-
 .chat-mock__body {
   display: grid;
   gap: 7px;
@@ -2105,6 +2091,10 @@ button {
 }
 
 .contact-desk-wrap {
+  width: 100%;
+  /* Fixed ceiling keeps the pinned px sizes of the desk items in proportion */
+  max-width: 700px;
+  margin-inline: auto;
   perspective: 1200px;
   /* Clips the scrubbed 3D tilt so it can never widen the page on tablets */
   overflow: clip;
@@ -3082,58 +3072,96 @@ button {
   }
 
   .contact-desk {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
   }
 
   .desk-book {
-    width: 156px;
-    height: 200px;
+    width: 128px;
+    height: 160px;
   }
 
   .desk-book__spine {
-    flex: 0 0 22px;
-    font-size: 9.5px;
-  }
-
-  .desk-book__cover {
-    padding: 8px;
-  }
-
-  .desk-book__frame {
-    padding: 10px 7px;
-  }
-
-  .desk-book__sig {
-    max-width: 86px;
-  }
-
-  .desk-book__role {
-    font-size: 13px;
-  }
-
-  .desk-book__cta {
+    flex: 0 0 18px;
     font-size: 8.5px;
   }
 
+  .desk-book__cover {
+    padding: 6px;
+  }
+
+  .desk-book__frame {
+    padding: 7px 5px;
+  }
+
+  .desk-book__sig {
+    max-width: 66px;
+  }
+
+  .desk-book__role {
+    font-size: 11px;
+  }
+
+  .desk-book__cta {
+    font-size: 7.5px;
+  }
+
   .desk-polaroid {
-    width: 132px;
-    padding: 8px 8px 20px;
+    width: 104px;
+    padding: 6px 6px 16px;
+  }
+
+  .desk-polaroid__caption {
+    font-size: 12px;
+    margin-top: 6px;
   }
 
   .desk-card {
-    width: 204px;
-    padding: 13px 14px;
+    width: 176px;
+    padding: 11px 12px;
+    gap: 4px;
+  }
+
+  .desk-card__sig {
+    height: 26px;
+  }
+
+  .desk-card__role {
+    font-size: 9px;
+  }
+
+  .desk-card__email {
+    font-size: 10px;
+    margin-top: 2px;
   }
 
   .desk-sticky {
-    width: 146px;
-    padding: 11px 12px;
+    width: 112px;
+    padding: 9px 10px;
+  }
+
+  .desk-sticky__note {
+    font-size: 14px;
+    line-height: 1.22;
   }
 
   .desk-stamp,
   .desk-sticker {
-    width: 80px;
-    height: 80px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .desk-stamp__in {
+    font-size: 22px;
+  }
+
+  .desk-stamp__inner span,
+  .desk-sticker span {
+    font-size: 8px;
+  }
+
+  .desk-sticker svg {
+    width: 24px;
+    height: 24px;
   }
 }
 

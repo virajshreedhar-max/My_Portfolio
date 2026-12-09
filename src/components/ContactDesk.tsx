@@ -21,22 +21,27 @@ interface ItemPos {
   z: number;
 }
 
+// Desk is ~686 x 549 px on desktop. Items sit in clear tracks so nothing
+// covers another card's text: book | stamp | polaroid on top, card and
+// sticky in the lower half, GitHub sticker tucked under the polaroid.
 const DESKTOP_LAYOUT: Record<string, ItemPos> = {
-  book: { x: 6, y: 10, rot: -5, z: 2 },
-  polaroid: { x: 56, y: 7, rot: 6, z: 3 },
-  card: { x: 10, y: 58, rot: -3, z: 4 },
-  linkedin: { x: 54, y: 55, rot: 8, z: 5 },
-  github: { x: 75, y: 52, rot: -9, z: 6 },
-  sticky: { x: 36, y: 31, rot: 4, z: 7 },
+  book: { x: 3, y: 7, rot: -5, z: 2 },
+  polaroid: { x: 63, y: 5, rot: 6, z: 3 },
+  linkedin: { x: 33, y: 10, rot: 7, z: 5 },
+  sticky: { x: 34, y: 35, rot: -3, z: 6 },
+  github: { x: 76, y: 45, rot: -8, z: 7 },
+  card: { x: 4, y: 67, rot: -3, z: 4 },
 };
 
+// Desk is ~350 x 437 px on phones: two top items, sticky + stickers in the
+// middle band, business card across the bottom.
 const PHONE_LAYOUT: Record<string, ItemPos> = {
-  book: { x: 5, y: 5, rot: -4, z: 2 },
-  polaroid: { x: 50, y: 6, rot: 5, z: 3 },
-  sticky: { x: 12, y: 40, rot: 3, z: 4 },
-  card: { x: 8, y: 68, rot: -2, z: 5 },
-  linkedin: { x: 56, y: 44, rot: 7, z: 6 },
-  github: { x: 74, y: 68, rot: -8, z: 7 },
+  book: { x: 2, y: 2, rot: -4, z: 2 },
+  polaroid: { x: 54, y: 1, rot: 5, z: 3 },
+  linkedin: { x: 80, y: 39, rot: 7, z: 5 },
+  github: { x: 78, y: 54, rot: -8, z: 6 },
+  sticky: { x: 2, y: 41, rot: 3, z: 4 },
+  card: { x: 21, y: 72, rot: -2, z: 7 },
 };
 
 export function ContactDesk({ compact, onOpenResumeBook }: ContactDeskProps) {

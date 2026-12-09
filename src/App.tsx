@@ -131,13 +131,10 @@ function ChatMockup() {
     <div className="chat-mock" aria-hidden="true">
       <div className="chat-mock__bar">
         <span className="chat-mock__channel"># team-chat</span>
-        <span className="chat-mock__online">
-          <i /> 4 online
-        </span>
       </div>
       <div className="chat-mock__body">
         <div className="chat-mock__msg" style={{ animationDelay: "0.1s" }}>
-          <span className="chat-mock__who">@ananya</span>
+          <span className="chat-mock__who">You</span>
           <p>Looking for a sci-fi thriller tonight—not too slow.</p>
         </div>
         <div
@@ -151,7 +148,7 @@ function ChatMockup() {
           </p>
         </div>
         <div className="chat-mock__msg" style={{ animationDelay: "0.6s" }}>
-          <span className="chat-mock__who">@rohan</span>
+          <span className="chat-mock__who">You</span>
           <p>Added to watchlist! Live SVD retrain triggered ✓</p>
         </div>
         <div className="chat-mock__typing" style={{ animationDelay: "0.85s" }}>
